@@ -51,9 +51,16 @@
 
   /* ------------------------------------------------------------------ détection du champ */
 
+  // Respect spellcheck=false (code, addresses...), except in multiline non-monospace text boxes:
+  // rich editors such as Outlook turn off the browser checker to use their own.
+  function proseBox(t) {
+    const box = t.isContentEditable && t.closest('[aria-multiline="true"]');
+    return !!box && box.isContentEditable && !/monospace/i.test(getComputedStyle(box).fontFamily);
+  }
+
   function resolveEditable(t) {
     if (!t || t.nodeType !== 1) return null;
-    if (t.spellcheck === false) return null;
+    if (t.spellcheck === false && !proseBox(t)) return null;
     if (t.tagName === 'TEXTAREA') return t.readOnly || t.disabled ? null : t;
     if (t.tagName === 'INPUT') {
       const type = (t.type || 'text').toLowerCase();
