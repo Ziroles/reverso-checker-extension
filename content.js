@@ -859,7 +859,8 @@
     const n = st.corrections.length;
     b.hidden = false;
     b.style.left = r.right - 32 + 'px';
-    b.style.top = r.bottom - 32 + 'px';
+    // One-line field: center the badge vertically, else keep it bottom right
+    b.style.top = (r.height < 64 ? r.top + (r.height - 24) / 2 : r.bottom - 32) + 'px';
     if (st.status === 'error') {
       b.className = 'badge err';
       b.textContent = '!';
