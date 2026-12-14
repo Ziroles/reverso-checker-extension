@@ -1,190 +1,181 @@
-# Reverso Checker (non officiel)
+# Reverso Checker (unofficial)
 
-Extension Chrome / Edge / Brave (Manifest V3) qui souligne les fautes d'orthographe, de grammaire et de ponctuation dans les champs de texte, comme LanguageTool, avec le correcteur en ligne de Reverso.
+A Manifest V3 extension for Chrome, Edge and Brave. It underlines spelling, grammar and punctuation mistakes in text fields, much like LanguageTool, using Reverso's online checker.
 
-> Projet personnel, **non affilié à Reverso**. Voir [À savoir](#à-savoir) avant de l'utiliser.
+This is a personal project with no link to Reverso. Read [Limitations and privacy](#limitations-and-privacy) before you use it. The interface (popup, options, cards, side panel) is in French, so button names below are given in French with a translation.
 
-## Installation
+## Install
 
-1. Récupérer le dossier `reverso-checker` (le décompresser si besoin).
-2. Ouvrir `chrome://extensions` (ou `edge://extensions`, `brave://extensions`).
-3. Activer le **mode développeur** (en haut à droite).
-4. Cliquer sur **Charger l'extension non empaquetée** et choisir le dossier `reverso-checker`.
-5. Recharger les onglets déjà ouverts : le script n'est injecté que dans les pages chargées après l'installation.
+1. Get the extension folder (unzip it if needed).
+2. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`).
+3. Turn on Developer mode (top right).
+4. Click "Load unpacked" and pick the folder.
+5. Reload tabs that were already open. The script only runs in pages loaded after the install.
 
-Après une modification du code : bouton ⟳ de l'extension dans `chrome://extensions`, puis recharger la page testée.
+After you change the code, click the extension's reload button in `chrome://extensions`, then reload the page you are testing.
 
-## Utilisation
+## Permissions
 
-1. Cliquer dans un champ de texte et écrire. Le texte est vérifié après une courte pause de frappe (900 ms par défaut).
-2. Les fautes sont soulignées par une vague de couleur :
+| Permission | Used for |
+|------------|----------|
+| `storage` | Saving settings |
+| `activeTab` | Acting on the current site from the popup |
+| `identity` | Google sign-in for Google Docs |
+| `sidePanel` | The Google Docs side panel |
+| `orthographe.reverso.net` | The checker API |
+| `docs.googleapis.com`, `docs.google.com` | Google Docs support |
 
-   | Couleur | Catégorie   |
-   |---------|-------------|
-   | Rouge   | Orthographe |
-   | Bleu    | Grammaire   |
-   | Jaune   | Ponctuation |
+The content script runs on every `http` and `https` page, in all frames.
 
-3. Cliquer sur un mot souligné (ou y placer le curseur avec les flèches) ouvre sa carte :
-   - **Corriger** applique la suggestion principale ;
-   - les **alternatives** en dessous appliquent une autre suggestion ;
-   - **Pourquoi ?** affiche l'explication de Reverso ;
-   - **Ignorer** masque cette faute pour la session (jusqu'au rechargement de la page) ;
-   - **Ajouter au dictionnaire** l'ignore définitivement (mots d'un seul tenant uniquement).
-4. La pastille en bas à droite du champ résume l'état :
+## Usage
 
-   | Pastille     | Signification                                  |
-   |--------------|------------------------------------------------|
-   | ✓ verte      | aucune faute                                   |
-   | nombre rouge | nombre de fautes, cliquer pour la liste        |
-   | … grise      | vérification en cours                          |
-   | ! jaune      | erreur (survoler pour le détail)               |
+Click in a text field and type. The text is checked after a short pause in typing (900 ms by default). Mistakes get a wavy underline:
 
-5. La liste ouverte par la pastille montre toutes les fautes du champ :
-   - cliquer sur une ligne applique sa première suggestion ;
-   - **Tout corriger** applique toutes les premières suggestions ;
-   - les boutons **Orthographe (n)**, **Grammaire (n)**, **Ponctuation (n)** ne corrigent que cette catégorie (affichés quand plusieurs catégories sont présentes).
+| Color  | Category    |
+|--------|-------------|
+| Red    | Spelling    |
+| Blue   | Grammar     |
+| Yellow | Punctuation |
 
-Après une correction, les soulignements des autres fautes restent en place. Seule la phrase modifiée est revérifiée, et ses soulignements sont mis à jour à l'arrivée de la réponse.
+Click an underlined word, or move the cursor onto it with the arrow keys, to open its card. "Corriger" (correct) applies the main suggestion, and the alternatives below it apply a different one. "Pourquoi ?" (why) shows Reverso's explanation. "Ignorer" (ignore) hides the mistake until the page is reloaded. "Ajouter au dictionnaire" (add to dictionary) ignores it for good, but only works for single words.
 
-## Raccourcis clavier
+A badge in the bottom-right corner of the field shows the status:
 
-Actifs quand le curseur est dans un champ surveillé.
+| Badge      | Meaning                                   |
+|------------|-------------------------------------------|
+| Green ✓    | No mistakes                               |
+| Red number | Number of mistakes. Click to see the list |
+| Grey …     | Check in progress                         |
+| Yellow !   | Error (hover for details)                 |
 
-| Raccourci            | Action                                                   |
-|----------------------|----------------------------------------------------------|
-| `Alt+Entrée`         | Appliquer la suggestion principale de la carte ouverte   |
-| `Alt+Maj+Entrée`     | Tout corriger dans le champ                              |
-| `Alt+Maj+O`          | Corriger seulement l'**o**rthographe                     |
-| `Alt+Maj+G`          | Corriger seulement la **g**rammaire                      |
-| `Alt+Maj+P`          | Corriger seulement la **p**onctuation                    |
-| `Échap`              | Fermer la carte ou la liste                              |
+In that list, clicking a line applies its first suggestion, and "Tout corriger" (fix all) applies every first suggestion. When the field has more than one category of mistake, the list also shows "Orthographe (n)", "Grammaire (n)" and "Ponctuation (n)" buttons that fix one category only.
 
-Les lettres sont lues par position physique de touche (`KeyboardEvent.code`) : `O`, `G` et `P` sont au même endroit en AZERTY et en QWERTY.
+After a fix, the other underlines stay put. Only the edited sentence is checked again, and its underlines update when the response arrives.
 
-## Réglages
+## Keyboard shortcuts
 
-**Popup** (icône de l'extension dans la barre d'outils) :
-- activer ou désactiver la correction partout ;
-- choisir le comportement **par défaut** :
-  - **Actif** : correction partout, sauf sur les sites exclus (liste noire) ;
-  - **Inactif** : correction nulle part, sauf sur les sites autorisés (liste blanche) ;
-- activer ou couper le site courant (ajoute ou retire le site de la liste du mode choisi) ;
-- choisir la langue : Auto, FR ou EN.
+These work while the cursor is in a checked field.
 
-**Page d'options** (lien « Dictionnaire et options » dans la popup) :
-- langue par défaut (la détection automatique choisit le français en cas de doute) ;
-- délai avant vérification, de 300 à 5000 ms (plus long = moins de requêtes) ;
-- dictionnaire personnel, un mot par ligne ;
-- mode par défaut et listes de sites, un domaine par ligne. `example.com` vise ce domaine exact, `*.example.com` vise aussi ses sous-domaines. Les deux listes sont conservées quand on change de mode ;
-- diagnostic : dernière réponse brute de Reverso et statistiques du cache.
+| Shortcut          | Action                                     |
+|-------------------|--------------------------------------------|
+| `Alt+Enter`       | Apply the main suggestion of the open card |
+| `Alt+Shift+Enter` | Fix everything in the field                |
+| `Alt+Shift+O`     | Fix spelling only (French *orthographe*)   |
+| `Alt+Shift+G`     | Fix grammar only                           |
+| `Alt+Shift+P`     | Fix punctuation only                       |
+| `Esc`             | Close the card or list                     |
 
-Les réglages sont stockés dans `chrome.storage.sync` et suivent le compte du navigateur.
+Letters are read by physical key position (`KeyboardEvent.code`), so `O`, `G` and `P` sit in the same place on AZERTY and QWERTY keyboards.
 
-## Champs et éditeurs pris en charge
+## Settings
 
-- `<textarea>` et `<input type="text">` / `type="search"` : un calque transparent reproduit le texte par-dessus le champ et porte les soulignements.
-- Zones `contenteditable` (Discord, Gmail, Messenger, Notion, ChatGPT…) : soulignements via l'API CSS Custom Highlight, sans modifier le DOM de la page. Un `MutationObserver` reconstruit les soulignements quand l'éditeur re-rend son contenu.
-- Pour appliquer une correction dans un éditeur riche (Slate, Lexical, Draft, ProseMirror…), l'extension essaie dans l'ordre :
-  1. un événement `beforeinput` avec la plage exacte à remplacer (`targetRanges`) ;
-  2. `document.execCommand('insertText')` ;
-  3. un collage simulé ;
-  4. en dernier recours, la faute est sélectionnée et la correction copiée : faire `Ctrl+V`.
+The popup (toolbar icon) turns checking on or off everywhere and sets the default mode. "Actif" checks every site except those on the blocklist. "Inactif" checks no site except those on the allowlist. The popup can also turn the current site on or off, which adds it to or removes it from the current mode's list, and it sets the language to Auto, FR or EN.
 
-Champs ignorés : mots de passe, e-mail, téléphone, adresse, codes à usage unique, champs en lecture seule et champs marqués `spellcheck="false"`.
+The options page opens from the "Dictionnaire et options" link in the popup. It holds:
+
+| Setting | Details |
+|---------|---------|
+| Default language | Auto-detection picks French when unsure |
+| Delay before checking | 300 to 5000 ms. Longer means fewer requests |
+| Personal dictionary | One word per line |
+| Default mode and site lists | One domain per line. `example.com` matches that domain only, `*.example.com` also matches its subdomains. Both lists are kept when you switch modes |
+| Diagnostics | Reverso's last raw response and cache stats |
+
+Settings are stored in `chrome.storage.sync`, so they follow your browser account.
+
+## Supported fields and editors
+
+For `<textarea>`, `<input type="text">` and `<input type="search">`, a transparent overlay copies the text on top of the field and draws the underlines.
+
+For `contenteditable` areas (Discord, Gmail, Messenger, Notion, ChatGPT and others), underlines use the CSS Custom Highlight API and do not touch the page's DOM. A `MutationObserver` redraws them when the editor re-renders.
+
+Rich editors such as Slate, Lexical, Draft and ProseMirror often block plain edits. To apply a fix there, the extension first sends a `beforeinput` event with the exact range to replace (`targetRanges`). If that fails it tries `document.execCommand('insertText')`, then a simulated paste. As a last resort it selects the mistake and copies the fix to the clipboard, and you press `Ctrl+V`.
+
+The extension skips password, email, phone, address and one-time code fields, read-only fields, and fields marked `spellcheck="false"`.
 
 ## Google Docs
 
-Google Docs dessine le texte dans un `<canvas>` : le correcteur des champs ordinaires n'y voit rien. Les documents Google Docs passent donc par un chemin à part :
+Google Docs draws text in a `<canvas>`, so the normal checker can't see it. Docs gets its own path. After you sign in with Google, the extension reads and edits the document through the official Google Docs API (`documents.get`, `documents.batchUpdate`). A side panel lists the mistakes with their context, with suggestions, "Tout corriger", a category filter, "Ignorer" and "Ajouter au dictionnaire". Underlines are also drawn over the canvas, and clicking one opens a correction card.
 
-- **lecture et correction par l'API Google Docs** officielle (`documents.get`, `documents.batchUpdate`), après connexion à votre compte Google ;
-- **panneau latéral** : liste des fautes avec leur contexte, suggestions, « Tout corriger », filtre par catégorie, « Ignorer », « Ajouter au dictionnaire » ;
-- **soulignements dans la page**, par-dessus le canvas. Cliquer sur un soulignement ouvre une carte de correction.
+The underlines depend on a hack. `gdocs-main.js` asks Docs for its "annotated canvas" mode (text mirrored as SVG) by posing as an extension that Google allows. Google could remove this mode at any time. If it does, only the underlines break and the side panel keeps working. To check that the mode is on, run `document.querySelectorAll('rect[aria-label]').length` in the console of the Docs page. It should be greater than 0.
 
-Les soulignements reposent sur un hack : `gdocs-main.js` demande à Docs son mode « canvas annoté » (texte doublé en SVG) en se faisant passer pour une extension que Google autorise. Ce mode peut disparaître à tout moment. Dans ce cas, seuls les soulignements manquent : le panneau continue de fonctionner. Pour vérifier qu'il est actif, dans la console de la page Docs : `document.querySelectorAll('rect[aria-label]').length` doit être supérieur à 0.
+Google Docs support works in Chrome only, because Edge and Brave lack `chrome.identity.getAuthToken`.
 
-Fonctionne uniquement avec **Chrome** : `chrome.identity.getAuthToken` n'existe pas dans Edge ni Brave.
+### One-time setup (about 10 minutes)
 
-### Configuration (une fois, environ 10 minutes)
+1. Load the extension (see [Install](#install)) and copy its ID from `chrome://extensions`.
+2. Create a project at <https://console.cloud.google.com>.
+3. In APIs & Services > Library, enable the Google Docs API.
+4. Set up the OAuth consent screen (Google Auth Platform). Choose type External, with any app name and email. Under Audience > Test users, add your own Gmail address. Under Data access, add the scope `https://www.googleapis.com/auth/documents`.
+5. Go to Credentials > Create credentials > OAuth client ID. Pick the application type Chrome Extension and set Item ID to the ID from step 1.
+6. In `manifest.json`, replace `REMPLACER_PAR_VOTRE_CLIENT_ID.apps.googleusercontent.com` in `oauth2.client_id` with your client ID (`….apps.googleusercontent.com`).
+7. Reload the extension and the Docs page.
 
-1. Charger l'extension (voir [Installation](#installation)), puis copier son **ID** affiché dans `chrome://extensions`.
-2. Sur <https://console.cloud.google.com>, créer un projet.
-3. **API et services > Bibliothèque** : activer **Google Docs API**.
-4. **Écran de consentement OAuth** (Google Auth Platform) :
-   - type **Externe**, nom de l'application et e-mail au choix ;
-   - **Audience > Utilisateurs test** : ajouter votre propre adresse Gmail ;
-   - **Accès aux données** : ajouter le scope `https://www.googleapis.com/auth/documents`.
-5. **Identifiants > Créer des identifiants > ID client OAuth** :
-   - type d'application **Extension Chrome** ;
-   - **ID de l'article** : l'ID copié à l'étape 1.
-6. Copier l'ID client (`….apps.googleusercontent.com`) dans `manifest.json`, champ `oauth2.client_id`, à la place de `REMPLACER_PAR_VOTRE_CLIENT_ID.apps.googleusercontent.com`.
-7. Recharger l'extension (⟳) et la page Docs.
+An unpacked extension's ID depends on its folder path. If you move the folder, the ID changes and you have to redo step 5.
 
-L'ID d'une extension non empaquetée dépend du chemin du dossier : si vous déplacez le dossier, l'ID change et il faut refaire l'étape 5.
+### Using it
 
-### Utilisation
+Open a document, click the extension icon, then "Panneau" (panel). The first time, click "Se connecter et vérifier" (sign in and check) and allow access to your documents. Google will warn that the app is unverified, which is normal for a project in test mode. Click Continue.
 
-1. Ouvrir un document, cliquer sur l'icône de l'extension, puis sur **Panneau**.
-2. Première fois : **Se connecter et vérifier**, puis accepter l'accès à vos documents. Google affiche un avertissement « application non validée » : c'est normal pour un projet en mode test, cliquer sur **Continuer**.
-3. Ensuite, la vérification se relance seule quelques secondes après la fin de la frappe : l'extension interroge la révision du document toutes les 5 s et ne revérifie que si elle a changé.
+From then on, checks run by themselves a few seconds after you stop typing. The extension polls the document revision every 5 s and only checks again when it has changed.
 
-Fonctionnement :
+The document is split into 6000-character batches that go to Reverso one after another. A per-sentence cache skips unchanged text, so only the first check of a large document is slow. On HTTP 429 the extension waits and retries.
 
-- Le document est découpé en lots de 6000 caractères, envoyés à Reverso à la suite. Le cache par phrase évite de renvoyer le texte inchangé : sur un gros document, seule la première vérification est longue. Sur HTTP 429, l'extension attend puis réessaie.
-- Avant chaque correction, le document est relu. La faute est retrouvée à sa position ou, si le texte a bougé, par son contexte. La modification est envoyée avec `requiredRevisionId` : si quelqu'un modifie le document au même moment, elle est refusée puis retentée une fois.
-- Seul le corps de l'onglet affiché (`?tab=`) est vérifié. En-têtes, pieds de page, notes de bas de page et tables des matières sont ignorés.
-- Une faute qui contient une image ou un saut de paragraphe est signalée mais pas corrigée automatiquement.
-- Le scope `documents` donne à l'extension un accès en lecture et en écriture à tous vos Google Docs. Le jeton reste dans Chrome et ne sert qu'aux appels vers `docs.googleapis.com`. Le texte du document part chez Reverso, comme pour les autres champs.
+Before each fix, the extension reads the document again. It finds the mistake at its position or, if the text has moved, by its context. The edit is sent with `requiredRevisionId`, so if someone else edits the document at the same moment, the edit is rejected and retried once.
 
-## Fonctionnement
+Only the body of the visible tab (`?tab=`) is checked. Headers, footers, footnotes and tables of contents are skipped. A mistake that spans an image or a paragraph break is reported but not fixed automatically.
+
+The `documents` scope gives the extension read and write access to all your Google Docs. The token stays in Chrome and is only used for calls to `docs.googleapis.com`. The document text is sent to Reverso, as with any other field.
+
+## How it works
 
 ```
-content.js  (chaque page)                    background.js  (service worker)
+content.js  (every page)                     background.js  (service worker)
 ──────────────────────────                   ───────────────────────────────
-détecte le champ actif          ──message──▶ découpe le texte en phrases
-souligne, cartes, raccourcis                 cache par phrase (800 max)
-recale les fautes à la frappe   ◀─réponse─── n'envoie que les phrases modifiées
-                                             à orthographe.reverso.net
+finds the active field          ──message──▶ splits text into sentences
+underlines, cards, shortcuts                 per-sentence cache (800 max)
+shifts mistakes while typing    ◀─response── only sends changed sentences
+                                             to orthographe.reverso.net
 ```
 
-- Seules les phrases nouvelles ou modifiées partent à l'API, par requêtes de 3000 caractères max. Les autres sortent du cache.
-- Requêtes identiques en cours dédupliquées, 2 en parallèle max. Sur HTTP 429 ou 5xx : pause exponentielle (jusqu'à 60 s), puis nouvel essai automatique.
-- Entre deux réponses, les fautes avant ou après la zone modifiée sont décalées ; celles qui la chevauchent sont retirées.
-- Langue auto : comptage de mots-outils et d'accents français ou anglais.
-- Limite : 10 000 caractères par vérification.
+Only new or changed sentences go to the API, in requests of up to 3000 characters. The rest come from the cache. Identical requests in flight are merged, and at most 2 run at once. On HTTP 429 or 5xx the extension backs off exponentially (up to 60 s) and retries.
 
-| Fichier        | Rôle                                                        |
-|----------------|-------------------------------------------------------------|
-| `manifest.json`| Déclaration MV3, permissions                                |
-| `background.js`| Appels API, découpage, cache, file d'attente                |
-| `common.js`    | Réglages par défaut, règles de sites, langue (partagé)      |
-| `gdocs-bg.js`  | Google Docs : OAuth, API Docs, vérification, corrections    |
-| `gdocs-main.js`| Google Docs : active le canvas annoté (monde de la page)    |
-| `gdocs.js`     | Google Docs : soulignements et carte dans la page           |
-| `sidepanel.*`  | Panneau latéral Google Docs                                 |
-| `content.js`   | Détection des champs, soulignement, carte, liste, raccourcis|
-| `content.css`  | Couleurs des soulignements `contenteditable`                |
-| `popup.*`      | Popup de la barre d'outils                                  |
-| `options.*`    | Page d'options et diagnostic                                |
+While waiting for a response, mistakes before or after the edited area are shifted and mistakes that overlap it are removed. Auto language detection counts French and English function words and accents. A single check is limited to 10,000 characters.
 
-`background.js` exporte `check`, `splitChunks`, `normalizeRange` et `mapCorrections` sous Node, pour les tester hors navigateur :
+| File            | Role                                                    |
+|-----------------|---------------------------------------------------------|
+| `manifest.json` | MV3 manifest, permissions                               |
+| `background.js` | API calls, splitting, cache, queue                      |
+| `common.js`     | Default settings, site rules, language (shared)         |
+| `gdocs-bg.js`   | Google Docs: OAuth, Docs API, checking, fixes           |
+| `gdocs-main.js` | Google Docs: turns on the annotated canvas (page world) |
+| `gdocs.js`      | Google Docs: in-page underlines and card                |
+| `sidepanel.*`   | Google Docs side panel                                  |
+| `content.js`    | Field detection, underlines, card, list, shortcuts      |
+| `content.css`   | Underline colors for `contenteditable`                  |
+| `popup.*`       | Toolbar popup                                           |
+| `options.*`     | Options page and diagnostics                            |
+
+Under Node, `background.js` exports `check`, `splitChunks`, `normalizeRange` and `mapCorrections`, so you can test them outside the browser:
 
 ```sh
 node -e "const b = require('./background.js'); console.log(b.splitChunks('Bonjour. Ça va ?'))"
 ```
 
-## Dépannage
+## Troubleshooting
 
-| Problème | Piste |
-|----------|-------|
-| Rien n'est souligné | Recharger la page après l'installation ou la mise à jour. Vérifier dans la popup que le site est actif (en mode « Inactif par défaut », il doit être dans la liste blanche). |
-| Pastille `!` jaune | Survoler pour lire l'erreur. « Trop de requêtes » : l'extension fait une pause puis réessaie seule. « Extension rechargée » : recharger la page. |
-| Une faute n'est pas détectée | Options, section Diagnostic : voir ce que Reverso a renvoyé. |
-| La correction ne s'applique pas | Le site bloque la modification. La correction est copiée dans le presse-papiers : `Ctrl+V`. |
-| Mauvaise langue | Forcer FR ou EN dans la popup. |
+| Problem | What to try |
+|---------|-------------|
+| Nothing is underlined | Reload the page after installing or updating. Check in the popup that the site is on. In "Inactif" mode the site has to be on the allowlist. |
+| Yellow `!` badge | Hover to read the error. "Trop de requêtes" (too many requests) means the extension is pausing and will retry. "Extension rechargée" (extension reloaded) means you need to reload the page. |
+| A mistake isn't caught | Look at the Diagnostics section of the options page to see what Reverso returned. |
+| A fix doesn't apply | The site blocks the edit. The fix is in your clipboard, so press `Ctrl+V`. |
+| Wrong language | Force FR or EN in the popup. |
 
-## À savoir
+## Limitations and privacy
 
-- L'extension appelle `https://orthographe.reverso.net/api/v1/Spelling`, l'API privée du site de Reverso. Reverso peut la modifier, la limiter ou la bloquer à tout moment, et l'utiliser hors de leur site peut contrevenir à leurs conditions d'utilisation. Usage personnel uniquement.
-- Le texte tapé dans les champs surveillés part sur les serveurs de Reverso. Désactiver l'extension sur les sites sensibles (messagerie pro, banque, santé…) via la popup ou la page d'options.
-- Langues : français et anglais uniquement (`fra` / `eng`).
+The extension calls `https://orthographe.reverso.net/api/v1/Spelling`, the private API behind Reverso's website. Reverso can change, limit or block it at any time, and using it outside their site may break their terms of use. Keep it to personal use.
+
+Text you type in checked fields goes to Reverso's servers. Turn the extension off on sensitive sites (work chat, banking, health) from the popup or the options page.
+
+Only French and English are supported (`fra` / `eng`).

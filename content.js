@@ -51,9 +51,16 @@
 
   /* ------------------------------------------------------------------ détection du champ */
 
+  // Respect spellcheck=false (code, addresses...), except in multiline non-monospace text boxes:
+  // rich editors such as Outlook turn off the browser checker to use their own.
+  function proseBox(t) {
+    const box = t.isContentEditable && t.closest('[aria-multiline="true"]');
+    return !!box && box.isContentEditable && !/monospace/i.test(getComputedStyle(box).fontFamily);
+  }
+
   function resolveEditable(t) {
     if (!t || t.nodeType !== 1) return null;
-    if (t.spellcheck === false) return null;
+    if (t.spellcheck === false && !proseBox(t)) return null;
     if (t.tagName === 'TEXTAREA') return t.readOnly || t.disabled ? null : t;
     if (t.tagName === 'INPUT') {
       const type = (t.type || 'text').toLowerCase();
@@ -852,7 +859,8 @@
     const n = st.corrections.length;
     b.hidden = false;
     b.style.left = r.right - 32 + 'px';
-    b.style.top = r.bottom - 32 + 'px';
+    // One-line field: center the badge vertically, else keep it bottom right
+    b.style.top = (r.height < 64 ? r.top + (r.height - 24) / 2 : r.bottom - 32) + 'px';
     if (st.status === 'error') {
       b.className = 'badge err';
       b.textContent = '!';
